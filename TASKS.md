@@ -16,7 +16,7 @@
 
 ## In Progress
 
-- [x] Browser verification (curl: HE RTL guest, EN LTR NYC 7:30 PM, host address from Form, API 401) + Fly notes
+- [x] Browser verification (Chrome smoke: HE RTL, EN LTR, NYC 7:30, host address, rate lock, admin) + Fly notes
 
 ## Backlog
 
