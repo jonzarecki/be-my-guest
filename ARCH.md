@@ -10,6 +10,7 @@ Next.js App Router on Fly.io. SQLite (Drizzle) on a Fly volume. Guest/host magic
 .
 ├── SPEC.md, ARCH.md, TASKS.md, CLAUDE.md
 ├── .context/
+├── e2e/browser-check.ts        # Chrome smoke (IL RTL, NYC, admin)
 ├── messages/en.json, messages/he.json
 ├── drizzle/                    # migrations
 ├── public/uploads/             # local media (gitignored)
