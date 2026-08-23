@@ -27,6 +27,8 @@ Set with `gh secret set NAME` (values are not stored in git):
 
 Registering an empty secret is not supported; set them when you have values.
 
+CI workflow file: [github-ci.md](github-ci.md). Enable `.github/workflows/ci.yml` after `gh auth refresh -s workflow`.
+
 ## Fly.io
 
 ```
