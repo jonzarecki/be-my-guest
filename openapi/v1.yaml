@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info:
+  title: Be My Guest Agent API
+  version: "1.0.0"
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+paths:
+  /seasons:
+    get:
+      summary: List seasons (default = latest)
+      parameters:
+        - in: query
+          name: seasonId
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Season list
+  /seasons/{id}:
+    get:
+      summary: Season snapshot (groups, next dinners, missing ballots)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Snapshot
+  /seasons/{id}/sync:
+    post:
+      summary: Preview / fetch Form response rows (does not write unless admin UI syncs)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rows
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Agent key bmg_live_… created in Settings. Default scopes are read-only.

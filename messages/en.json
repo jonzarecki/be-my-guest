@@ -1,0 +1,88 @@
+{
+  "brand": "Be My Guest",
+  "nav": {
+    "admin": "Admin",
+    "season": "Seasons",
+    "registration": "Registration",
+    "placement": "Placement",
+    "settings": "Settings",
+    "language": "Language"
+  },
+  "admin": {
+    "loginTitle": "Staff sign-in",
+    "password": "Password",
+    "signIn": "Sign in",
+    "badPassword": "Wrong password",
+    "kpis": {
+      "responses": "Form responses",
+      "ungrouped": "Ungrouped",
+      "thisWeek": "Dinners this week"
+    },
+    "groups": "Groups",
+    "groupAdmin": "Group admin",
+    "nextDinner": "Next dinner",
+    "menu": "Menu",
+    "ballots": "Missing ballots",
+    "photos": "Photos",
+    "open": "Open",
+    "syncSheet": "Refresh Form sheet",
+    "synced": "Roster refreshed",
+    "noGoogle": "No Google credentials — loaded demo Form rows.",
+    "place": "Assign to group",
+    "lockGroup": "Lock memberships",
+    "newGroup": "New group",
+    "reveal": "Reveal scores",
+    "revealed": "Scores revealed",
+    "pasteKit": "WhatsApp paste kit",
+    "agentKeys": "Agent API keys",
+    "createKey": "Create key",
+    "keyOnce": "Copy now — shown once",
+    "revoke": "Revoke",
+    "seasonAdmins": "Season admins",
+    "formIds": "Google Form / sheet IDs",
+    "save": "Save",
+    "status": "Status",
+    "address": "Address",
+    "diet": "Diet",
+    "ready": "Ready",
+    "missing": "Missing"
+  },
+  "guest": {
+    "dayOf": "Tonight",
+    "host": "Host",
+    "time": "Time",
+    "access": "Access notes",
+    "calendar": "Add to calendar",
+    "menu": "Menu",
+    "dietList": "Who eats what",
+    "poll": "Pick a night",
+    "canHost": "I can host",
+    "attendOnly": "I’ll come",
+    "cannot": "Can’t",
+    "gallery": "Photos",
+    "score": "Score this dinner",
+    "invitePending": "Calendar invite sent to group emails"
+  },
+  "host": {
+    "title": "Your dinner",
+    "addressReadonly": "Address from registration",
+    "setTime": "Dinner time",
+    "accessNotes": "Floor, intercom, entrance",
+    "attachMenu": "Attach menu (PDF or photo)",
+    "save": "Save"
+  },
+  "rate": {
+    "title": "Score the dinner",
+    "food": "Food",
+    "hagasha": "Plating",
+    "hospitality": "Hospitality",
+    "general": "Overall",
+    "submit": "Submit",
+    "thanks": "Thanks — scores are locked",
+    "jokeLow": "Brutal but honest",
+    "jokeHigh": "A standing ovation"
+  },
+  "poll": {
+    "locked": "Night locked"
+  }
+}

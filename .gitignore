@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# next
+.next/
+out/
+
+# env & secrets
+.env
+.env.local
+.env.production
+*.pem
+*-sa.json
+*service-account*.json
+secrets.toml
+.streamlit/secrets.toml
+
+# sqlite & uploads
+data/
+*.sqlite
+*.sqlite-journal
+public/uploads/*
+!public/uploads/.gitkeep
+
+# os / ide
+.DS_Store
+.cursor/hooks/state/
+
+# typescript
+*.tsbuildinfo

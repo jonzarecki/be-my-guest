@@ -1,0 +1,16 @@
+---
+description: Repo-wide coding standards
+globs: []
+alwaysApply: true
+---
+
+- Strict typing everywhere — no `any` (TS) or untyped functions (Python)
+- Conventional commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`
+- Prefer small, incremental changes
+- Every new module must have corresponding tests
+- Update `.context/progress.md` after completing tasks
+- Reference `SPEC.md` for product requirements
+- Do not create new top-level folders without updating ARCH.md
+- Guest-facing UI is RTL Hebrew; keep copy in `src/copy/` not scattered in JSX
+- Scoring formula changes need tests that match `yahel1/bemyguest-il` behavior
+- Do not commit GCP service-account JSON or Streamlit `secrets.toml`

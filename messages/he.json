@@ -1,0 +1,88 @@
+{
+  "brand": "בואו לאכול עם חברים",
+  "nav": {
+    "admin": "ניהול",
+    "season": "עונות",
+    "registration": "הרשמה",
+    "placement": "שיבוץ",
+    "settings": "הגדרות",
+    "language": "שפה"
+  },
+  "admin": {
+    "loginTitle": "כניסת צוות",
+    "password": "סיסמה",
+    "signIn": "כניסה",
+    "badPassword": "סיסמה שגויה",
+    "kpis": {
+      "responses": "תשובות לטופס",
+      "ungrouped": "לא משובצים",
+      "thisWeek": "ארוחות השבוע"
+    },
+    "groups": "קבוצות",
+    "groupAdmin": "מנהל.ת קבוצה",
+    "nextDinner": "הארוחה הבאה",
+    "menu": "תפריט",
+    "ballots": "ציונים חסרים",
+    "photos": "תמונות",
+    "open": "פתיחה",
+    "syncSheet": "רענון גיליון הטופס",
+    "synced": "הרשימה עודכנה",
+    "noGoogle": "אין הרשאות Google — נטענו שורות דמו.",
+    "place": "שבץ לקבוצה",
+    "lockGroup": "נעילת שיבוץ",
+    "newGroup": "קבוצה חדשה",
+    "reveal": "חשיפת ציונים",
+    "revealed": "הציונים נחשפו",
+    "pasteKit": "העתקה לוואטסאפ",
+    "agentKeys": "מפתחות API לסוכנים",
+    "createKey": "יצירת מפתח",
+    "keyOnce": "העתיקו עכשיו — מוצג פעם אחת",
+    "revoke": "ביטול",
+    "seasonAdmins": "אדמיני עונה",
+    "formIds": "מזהי טופס / גיליון",
+    "save": "שמירה",
+    "status": "סטטוס",
+    "address": "כתובת",
+    "diet": "תזונה",
+    "ready": "מוכן",
+    "missing": "חסר"
+  },
+  "guest": {
+    "dayOf": "הערב",
+    "host": "מארחים",
+    "time": "שעה",
+    "access": "הערות הגעה",
+    "calendar": "הוספה ליומן",
+    "menu": "תפריט",
+    "dietList": "מי אוכל מה",
+    "poll": "בחירת ערב",
+    "canHost": "יכול.ה לארח",
+    "attendOnly": "אגיע",
+    "cannot": "לא יכול.ה",
+    "gallery": "תמונות",
+    "score": "ניקוד הארוחה",
+    "invitePending": "הזמנה ליומן נשלחה למיילים בקבוצה"
+  },
+  "host": {
+    "title": "הארוחה שלך",
+    "addressReadonly": "כתובת מההרשמה",
+    "setTime": "שעת הארוחה",
+    "accessNotes": "קומה, אינטרקום, כניסה",
+    "attachMenu": "צירוף תפריט (PDF או תמונה)",
+    "save": "שמירה"
+  },
+  "rate": {
+    "title": "ניקוד הארוחה",
+    "food": "אוכל",
+    "hagasha": "הגשה",
+    "hospitality": "אירוח",
+    "general": "כללי",
+    "submit": "שליחה",
+    "thanks": "תודה — הציון נעול",
+    "jokeLow": "קשוח אבל כנה",
+    "jokeHigh": "הקהל על הרגליים"
+  },
+  "poll": {
+    "locked": "הערב ננעל"
+  }
+}
