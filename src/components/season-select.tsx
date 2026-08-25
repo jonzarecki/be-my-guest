@@ -1,29 +1,29 @@
 "use client";
 
+import { seasonChangeUrl } from "@/components/ui";
+
 export function SeasonSelect({
   seasons,
   current,
   label,
 }: {
-  seasons: { id: string; slug: string; city: string }[];
+  seasons: { id: string; label: string }[];
   current: string;
   label: string;
 }) {
   return (
-    <label className="text-sm">
+    <label className="flex items-center gap-2 text-xs font-medium text-ink/60">
       {label}
       <select
-        className="ms-2 rounded border px-2 py-1"
+        className="rounded-full border border-ink/15 bg-white px-3 py-1.5 text-sm text-ink"
         defaultValue={current}
         onChange={(event) => {
-          const params = new URLSearchParams(window.location.search);
-          params.set("season", event.target.value);
-          window.location.search = params.toString();
+          window.location.assign(seasonChangeUrl(window.location.pathname, window.location.search, event.target.value));
         }}
       >
         {seasons.map((season) => (
           <option key={season.id} value={season.id}>
-            {season.slug} · {season.city}
+            {season.label}
           </option>
         ))}
       </select>

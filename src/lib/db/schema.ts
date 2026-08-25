@@ -213,3 +213,27 @@ export const auditLogs = sqliteTable("audit_logs", {
   createdAt: text("created_at").notNull(),
   meta: text("meta"),
 });
+
+export const backups = sqliteTable("backups", {
+  id: text("id").primaryKey(),
+  reason: text("reason").notNull(),
+  storageKey: text("storage_key").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  createdAt: text("created_at").notNull(),
+  agentKeyId: text("agent_key_id"),
+});
+
+export const idempotencyKeys = sqliteTable(
+  "idempotency_keys",
+  {
+    id: text("id").primaryKey(),
+    key: text("key").notNull(),
+    agentKeyId: text("agent_key_id").notNull(),
+    endpoint: text("endpoint").notNull(),
+    requestHash: text("request_hash").notNull(),
+    responseStatus: integer("response_status").notNull(),
+    responseBody: text("response_body").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("idem_key_agent_endpoint").on(table.key, table.agentKeyId, table.endpoint)],
+);

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { syncRegistration } from "@/app/actions";
 import { AdminChrome } from "@/components/admin-chrome";
 import { resolveSeasonId, signupsForSeason } from "@/lib/queries";
@@ -9,42 +9,55 @@ export default async function RegistrationPage({
   searchParams: Promise<{ season?: string; synced?: string }>;
 }) {
   const t = await getTranslations("admin");
+  const locale = await getLocale();
   const params = await searchParams;
-  const seasonId = resolveSeasonId(params.season);
+  const seasonId = resolveSeasonId(params.season, locale);
   if (!seasonId) {
-    return <p>No seasons</p>;
+    return <p className="p-6">{t("noSeasons")}</p>;
   }
   const rows = signupsForSeason(seasonId);
   return (
     <AdminChrome seasonId={seasonId}>
-      {params.synced ? <p className="mb-3 text-green-800">{t("synced")}</p> : null}
+      {params.synced ? <p className="mb-4 rounded-xl bg-olive/15 px-4 py-2 text-sm text-olive-deep">{t("synced")}</p> : null}
       <form action={syncRegistration} className="mb-4">
         <input type="hidden" name="seasonId" value={seasonId} />
-        <button className="rounded bg-terracotta px-3 py-2 text-white" type="submit">
+        <button className="bmg-btn" type="submit">
           {t("syncSheet")}
         </button>
       </form>
-      <p className="mb-4 text-sm opacity-70">{t("noGoogle")}</p>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-start">
-            <th className="p-2">Name</th>
-            <th className="p-2">{t("address")}</th>
-            <th className="p-2">{t("diet")}</th>
-            <th className="p-2">{t("status")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ signup, person }) => (
-            <tr key={signup.id} className="border-b">
-              <td className="p-2">{person?.name}</td>
-              <td className="p-2">{person?.address}</td>
-              <td className="p-2">{person?.diet}</td>
-              <td className="p-2">{signup.status}</td>
+      {process.env.GOOGLE_SHEETS_SA_JSON ? null : (
+        <p className="mb-4 text-sm text-ink/50">{t("noGoogle")}</p>
+      )}
+      <div className="bmg-table-wrap">
+        <table className="bmg-table min-w-0">
+          <thead>
+            <tr className="text-start">
+              <th>{t("name")}</th>
+              <th>{t("address")}</th>
+              <th>{t("diet")}</th>
+              <th>{t("whoIKnow")}</th>
+              <th>{t("hostNotes")}</th>
+              <th>{t("status")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map(({ signup, person }) => (
+              <tr key={signup.id}>
+                <td className="font-medium">{person?.name}</td>
+                <td>{person?.address}</td>
+                <td>{person?.diet}</td>
+                <td className="text-ink/60">{signup.whoIKnow || "—"}</td>
+                <td className="text-ink/60">{signup.notes || "—"}</td>
+                <td>
+                  <span className={`bmg-pill ${signup.status === "pending" ? "bmg-pill-missing" : signup.status === "grouped" ? "bmg-pill-ok" : "bmg-pill-alert"}`}>
+                    {t(`signupStatus.${signup.status}`)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </AdminChrome>
   );
 }

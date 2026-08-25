@@ -7,8 +7,9 @@ import * as schema from "./schema";
 export type Db = BetterSQLite3Database<typeof schema>;
 
 let cached: Db | undefined;
+let cachedRaw: Database.Database | undefined;
 
-function sqlitePath(): string {
+export function sqlitePath(): string {
   const raw = process.env.DATABASE_URL ?? "file:./data/bmg.sqlite";
   return raw.replace(/^file:/, "");
 }
@@ -22,8 +23,18 @@ export function getDb(): Db {
   const sqlite = new Database(file);
   sqlite.pragma("journal_mode = WAL");
   sqlite.exec(DDL);
+  cachedRaw = sqlite;
   cached = drizzle(sqlite, { schema });
   return cached;
+}
+
+/** Raw better-sqlite3 handle, for operations Drizzle doesn't expose (e.g. online `.backup()`). */
+export function getRawSqlite(): Database.Database {
+  getDb();
+  if (!cachedRaw) {
+    throw new Error("sqlite not initialized");
+  }
+  return cachedRaw;
 }
 
 /** Idempotent schema for greenfield (no migration runner in v1). */
@@ -171,4 +182,23 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TEXT NOT NULL,
   meta TEXT
 );
+CREATE TABLE IF NOT EXISTS backups (
+  id TEXT PRIMARY KEY,
+  reason TEXT NOT NULL,
+  storage_key TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  agent_key_id TEXT
+);
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+  id TEXT PRIMARY KEY,
+  key TEXT NOT NULL,
+  agent_key_id TEXT NOT NULL,
+  endpoint TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  response_status INTEGER NOT NULL,
+  response_body TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idem_key_agent_endpoint ON idempotency_keys(key, agent_key_id, endpoint);
 `;

@@ -3,5 +3,133 @@
 @tailwind utilities;
 
 body {
-  @apply bg-cream text-ink antialiased;
+  @apply bg-cream text-ink antialiased text-start;
+  background-color: #fdf8f3;
+  font-family: var(--font-ui), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-ui), serif;
+}
+
+html[lang="he"] .font-display {
+  font-family: var(--font-display-he), var(--font-ui), serif;
+}
+
+@layer components {
+  .bmg-guest {
+    @apply mx-auto min-h-screen max-w-[26.5rem] px-5 py-5;
+  }
+
+  .bmg-host {
+    @apply mx-auto min-h-screen max-w-[26.5rem] px-5 py-5 lg:max-w-4xl;
+  }
+
+  .bmg-card {
+    @apply rounded-2xl bg-white p-4 shadow-[0_8px_24px_-16px_rgba(43,33,24,0.45)] transition-shadow duration-200;
+  }
+
+  .bmg-card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(43,33,24,0.55)] active:translate-y-0;
+  }
+
+  .bmg-panel-tint {
+    @apply rounded-2xl bg-[#f6efe3] px-4 py-1;
+  }
+
+  .bmg-section-title {
+    @apply mb-3 text-base font-semibold text-ink;
+  }
+
+  .bmg-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-terracotta px-4 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-terracotta-deep active:scale-[0.97];
+  }
+
+  .bmg-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-terracotta bg-transparent px-4 py-3 text-sm font-semibold text-terracotta transition-all duration-150 hover:bg-terracotta/10 active:scale-[0.97];
+  }
+
+  .bmg-btn-ink {
+    @apply inline-flex items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-medium text-cream transition-all duration-150 hover:bg-ink/85 active:scale-[0.97];
+  }
+
+  .bmg-btn-ghost {
+    @apply inline-flex items-center justify-center rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink transition-all duration-150 hover:bg-cream-deep/40 active:scale-[0.97];
+  }
+
+  .bmg-link {
+    @apply text-sm font-medium text-terracotta;
+  }
+
+  .bmg-choice {
+    @apply rounded-full border border-ink/10 bg-[#efe8dc] px-2 py-2 text-center text-xs font-medium text-ink/75;
+  }
+
+  .bmg-choice-on-host {
+    @apply border-terracotta bg-terracotta text-white;
+  }
+
+  .bmg-choice-on-go {
+    @apply border-olive bg-olive text-white;
+  }
+
+  .bmg-choice-on-no {
+    @apply border-ink bg-ink text-cream;
+  }
+
+  .bmg-input {
+    @apply mt-1 w-full rounded-xl border border-ink/10 bg-[#fbf7f1] px-3 py-2.5 outline-none focus:border-terracotta;
+  }
+
+  .bmg-label {
+    @apply block text-sm font-medium text-ink/80;
+  }
+
+  .bmg-pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .bmg-pill-ok {
+    @apply bg-[#dce8d4] text-[#4a5634];
+  }
+
+  .bmg-pill-missing {
+    @apply bg-[#ece8e2] text-ink/55;
+  }
+
+  .bmg-pill-alert {
+    @apply bg-terracotta/15 text-terracotta-deep;
+  }
+
+  .bmg-table-wrap {
+    @apply overflow-x-auto rounded-2xl bg-white shadow-[0_8px_24px_-16px_rgba(43,33,24,0.45)];
+  }
+
+  .bmg-table {
+    @apply w-full min-w-[48rem] text-sm;
+  }
+
+  .bmg-table th {
+    @apply border-b border-ink/10 bg-[#f3ece1] px-3 py-2.5 font-medium text-ink/65;
+  }
+
+  .bmg-table td {
+    @apply border-b border-ink/[0.06] px-3 py-3;
+  }
+
+  .bmg-kpi {
+    @apply flex items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_8px_24px_-16px_rgba(43,33,24,0.45)];
+  }
+
+  .bmg-col-head {
+    @apply rounded-t-2xl bg-terracotta px-4 py-2 text-sm font-semibold text-white;
+  }
+
+  .bmg-col-head-muted {
+    @apply rounded-t-2xl bg-ink px-4 py-2 text-sm font-semibold text-cream;
+  }
+
+  .bmg-diet-row {
+    @apply flex items-baseline justify-between gap-3 border-b border-dashed border-ink/15 py-2.5 last:border-0;
+  }
 }

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { updateSeason } from "@/lib/mutations";
 import {
   dinnersForGroup,
   getSeason,
@@ -8,6 +10,7 @@ import {
   seasonKpis,
 } from "@/lib/queries";
 import { agentFrom, auditAgent, isResponse, requireScope, seasonAllowed } from "../../_auth";
+import { handleAgentWrite } from "../../_write";
 
 export async function GET(
   request: Request,
@@ -46,4 +49,25 @@ export async function GET(
     };
   });
   return NextResponse.json({ season, kpis: seasonKpis(id), groups });
+}
+
+const updateSeasonSchema = z.object({
+  city: z.string().min(1).optional(),
+  timezone: z.string().min(1).optional(),
+  defaultLocale: z.string().min(1).optional(),
+  supportedLocales: z.string().min(1).optional(),
+  startsAt: z.string().min(1).optional(),
+  googleFormId: z.string().nullish(),
+  googleResponseSheetId: z.string().nullish(),
+});
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  return handleAgentWrite(request, {
+    endpoint: "seasons.update",
+    scope: "seasons:write",
+    bodySchema: updateSeasonSchema,
+    seasonIdFromBody: () => id,
+    action: (_auth, body) => updateSeason(id, body),
+  });
 }

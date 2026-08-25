@@ -13,6 +13,9 @@
 - [x] Rate + ballot inbox + reveal
 - [x] next-intl en/he
 - [x] Agent API + OpenAPI
+- [x] Agent API write endpoints (seasons/groups/host-units/dinners/polls/memberships) with idempotency keys, dry-run, rate limiting
+- [x] Shared mutation layer (`src/lib/mutations.ts`) for admin UI + agent API; season-bootstrap admin controls (pair host unit, add dinner, open poll)
+- [x] App-level SQLite backups (Tigris + local fallback), retention, admin-only restore, scheduled GitHub Action
 
 ## In Progress
 
@@ -21,8 +24,10 @@
 ## Backlog
 
 - [ ] Group-admin email notifications
-- [ ] Tigris (or equivalent) if volume uploads are not enough
+- [ ] Tigris for photo/menu uploads too (currently only backups use Tigris; media still lives on the Fly volume)
 - [ ] Real Google Sheets/Calendar credentials in Fly secrets
+- [ ] `fly storage create` for production + set `BMG_BASE_URL` / `BMG_BACKUP_AGENT_KEY` GitHub secrets for scheduled backups
+- [ ] Wire `acquaintances` table into placement (currently schema-only, unused)
 
 ## Follow-up Ideas
 

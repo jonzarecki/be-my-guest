@@ -1,0 +1,31 @@
+name: Scheduled backup
+
+on:
+  schedule:
+    # Every 6 hours. Adjust here if the retention policy in src/lib/backup.ts changes.
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger backup
+        run: |
+          if [ -z "${BMG_BACKUP_AGENT_KEY}" ] || [ -z "${BMG_BASE_URL}" ]; then
+            echo "BMG_BACKUP_AGENT_KEY / BMG_BASE_URL secrets are not set yet — skipping." >&2
+            exit 0
+          fi
+          status=$(curl -s -o /tmp/backup-response.json -w "%{http_code}" \
+            -X POST "${BMG_BASE_URL}/api/v1/admin/backup" \
+            -H "Authorization: Bearer ${BMG_BACKUP_AGENT_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          cat /tmp/backup-response.json
+          if [ "$status" -ge 300 ]; then
+            echo "Backup request failed with status $status" >&2
+            exit 1
+          fi
+        env:
+          BMG_BACKUP_AGENT_KEY: ${{ secrets.BMG_BACKUP_AGENT_KEY }}
+          BMG_BASE_URL: ${{ secrets.BMG_BASE_URL }}

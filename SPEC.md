@@ -63,6 +63,12 @@ Email **group admins only**. Triggers: host incomplete within N days, poll missi
 
 Versioned `/api/v1`. Hashed keys `bmg_live_…`, scopes, optional season allowlist, rate limit, audit, revoke in Settings. Magic links are not agent credentials. Default new key is read-only.
 
+Write scopes (`groups:write`, `dinners:write`, `media:write`, `seasons:write`, `backup:trigger`) let an agent do the same season-bootstrap work a human admin does — pair HostUnits, open a date poll, lock it (which also assigns the host from whoever voted `can_host`), create dinners, place signups into groups, create/edit seasons, trigger a backup — through the same shared mutation layer the admin UI uses (`src/lib/mutations.ts`), never raw SQL. No hard deletes. Writes require an `Idempotency-Key` header for safe retries, support a `dryRun` flag that runs for real and rolls back, and are rate-limited per key.
+
+## Backups
+
+App-level SQLite snapshots (manual, pre-write, scheduled) on top of Fly's own volume snapshots. See `docs/backups.md`. Restore is admin-UI only, never agent-reachable, and requires a process restart afterward.
+
 ## Success
 
 A season admin can sync a Form, place a group, lock a night, host can attach a menu, guests can rate, admin can reveal a winner — in Hebrew RTL and English LTR with correct timezones.

@@ -1,7 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { submitBallot } from "@/app/actions";
-import { LanguageSwitcher } from "@/components/language-switcher";
-import { ballotsForDinner, getDinner, requireToken } from "@/lib/queries";
+import { GuestShell } from "@/components/guest-shell";
+import { IconBowl, IconGrapes, IconGlasses, IconPlatter, IconStar, IconUser, IconWarn } from "@/components/icons";
+import { RateForm } from "@/components/rate-form";
+import { givenName, givenNames } from "@/components/ui";
+import { ballotsForDinner, getDinner, getPerson, hostNames, requireToken } from "@/lib/queries";
 
 export default async function RatePage({
   params,
@@ -16,42 +18,56 @@ export default async function RatePage({
   const { t: token, done } = await searchParams;
   const tok = requireToken(token, "rate_dinner", dinnerId);
   if (!tok) {
-    return <main className="p-6">Unauthorized</main>;
+    return <main className="bmg-guest">{t("errors.unauthorized")}</main>;
   }
   const dinner = getDinner(dinnerId);
   if (!dinner) {
-    return <main className="p-6">Not found</main>;
+    return <main className="bmg-guest">{t("errors.notFound")}</main>;
   }
+  const me = getPerson(tok.personId);
+  const hosts = givenNames(hostNames(dinner.hostUnitId), locale === "he" ? " ו" : " & ");
   const already = ballotsForDinner(dinnerId).some((b) => b.graderId === tok.personId);
   if (already || done) {
     return (
-      <main className="mx-auto max-w-md p-6">
-        <p>{t("rate.thanks")}</p>
-      </main>
+      <GuestShell locale={locale} title={t("rate.title")} titleAccent>
+        <div className="bmg-card text-center">{t("rate.thanks")}</div>
+      </GuestShell>
     );
   }
+  const iconClass = "h-4 w-4";
   return (
-    <main className="mx-auto max-w-md p-4">
-      <div className="mb-4 flex justify-between">
-        <h1 className="text-2xl text-terracotta">{t("rate.title")}</h1>
-        <LanguageSwitcher back={`/rate/${dinnerId}?t=${token}`} locale={locale} />
+    <GuestShell locale={locale} title={t("rate.title")} titleAccent>
+      <p className="text-center text-sm text-ink/60">{t("rate.hosts", { name: hosts })}</p>
+      <div className="mt-2 mb-4 flex justify-center">
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#efe8dc] px-3 py-1 text-sm">
+          <IconUser className="h-4 w-4 text-ink/50" />
+          {t("rate.me", { name: givenName(me?.name ?? "") })}
+        </p>
       </div>
-      <p className="mb-4 text-sm opacity-70">
-        {t("rate.jokeLow")} · {t("rate.jokeHigh")}
-      </p>
-      <form action={submitBallot} className="space-y-4">
-        <input type="hidden" name="dinnerId" value={dinnerId} />
-        <input type="hidden" name="t" value={token} />
-        {(["food", "hagasha", "hospitality", "general"] as const).map((axis) => (
-          <label className="block" key={axis}>
-            {t(`rate.${axis}`)}
-            <input className="mt-1 w-full" max={10} min={1} name={axis} required type="number" />
-          </label>
-        ))}
-        <button className="w-full rounded bg-terracotta py-2 text-white" type="submit">
-          {t("rate.submit")}
-        </button>
-      </form>
-    </main>
+      <div className="mb-6 mt-1 flex items-center gap-3 text-terracotta">
+        <span className="h-px flex-1 bg-terracotta/35" />
+        <IconGrapes className="h-5 w-5" />
+        <span className="h-px flex-1 bg-terracotta/35" />
+      </div>
+      <RateForm
+        dinnerId={dinnerId}
+        jokeHigh={t("rate.jokeHigh")}
+        jokeLow={t("rate.jokeLow")}
+        rows={[
+          { icon: <IconBowl className={iconClass} />, label: t("rate.food"), name: "food" },
+          { icon: <IconPlatter className={iconClass} />, label: t("rate.hagasha"), name: "hagasha" },
+          { icon: <IconGlasses className={iconClass} />, label: t("rate.hospitality"), name: "hospitality" },
+          { icon: <IconStar className={iconClass} />, label: t("rate.general"), name: "general" },
+        ]}
+        submitLabel={t("rate.submit")}
+        token={token ?? ""}
+        warning={
+          <p className="flex items-center gap-2 rounded-xl border border-ink/10 bg-[#f3ece1] px-3 py-2 text-sm text-ink/70">
+            <IconWarn className="h-4 w-4 shrink-0 text-terracotta" />
+            {t("rate.lockedHint")}
+          </p>
+        }
+      />
+    </GuestShell>
   );
 }

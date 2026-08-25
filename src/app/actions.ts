@@ -6,24 +6,43 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAgentKey, revokeAgentKey } from "@/lib/agent-auth";
 import { adminCookieValue, isValidAdminPassword } from "@/lib/admin-auth";
+import { createBackup, restoreBackupToDisk } from "@/lib/backup";
 import { lockCalendarForDinner } from "@/lib/calendar";
 import { getDb } from "@/lib/db";
+import { safeAdminPath } from "@/components/ui";
 import {
   ballots,
   dinners,
   groups,
   memberships,
   people,
-  pollOptions,
-  polls,
   pollVotes,
   seasons,
   signups,
 } from "@/lib/db/schema";
 import { storeMedia } from "@/lib/media";
-import { getDinner, hostUnitMemberIds, requireToken } from "@/lib/queries";
+import {
+  createDinner,
+  createGroup as createGroupMutation,
+  createHostUnit,
+  createPoll,
+  lockPollAndAssignHost,
+  placeSignup,
+  type HostUnitKind,
+} from "@/lib/mutations";
+import { getDinner, getGroup, getSeason, hostUnitMemberIds, requireToken } from "@/lib/queries";
+import { naiveInZoneToIso } from "@/lib/time";
 import { fetchFormRows } from "@/lib/sheets";
 import { isLocale } from "@/i18n/config";
+
+/** Best-effort snapshot before a change that would be painful to redo by hand. Never blocks the action. */
+async function snapshotBeforeRiskyChange(): Promise<void> {
+  try {
+    await createBackup("pre-write", null);
+  } catch (error) {
+    console.error("pre-write backup failed", error);
+  }
+}
 
 export async function loginAdmin(formData: FormData): Promise<void> {
   const password = String(formData.get("password") ?? "");
@@ -92,18 +111,7 @@ export async function syncRegistration(formData: FormData): Promise<void> {
 export async function createGroup(formData: FormData): Promise<void> {
   const seasonId = String(formData.get("seasonId") ?? "");
   const format = String(formData.get("format") ?? "singles");
-  const existing = getDb().select().from(groups).where(eq(groups.seasonId, seasonId)).all();
-  const displayNumber = existing.reduce((max, g) => Math.max(max, g.displayNumber), 0) + 1;
-  getDb()
-    .insert(groups)
-    .values({
-      id: `group_${nanoid(8)}`,
-      seasonId,
-      displayNumber,
-      format,
-      membershipsLocked: false,
-    })
-    .run();
+  createGroupMutation(seasonId, format);
   redirect(`/admin/placement?season=${seasonId}`);
 }
 
@@ -116,16 +124,62 @@ export async function assignSignup(formData: FormData): Promise<void> {
   if (!signup || !groupId) {
     return;
   }
-  db.insert(memberships)
-    .values({
-      id: `mem_${nanoid(8)}`,
-      groupId,
-      personId: signup.personId,
-      role: asAdmin ? "group_admin" : "participant",
-    })
-    .onConflictDoNothing()
-    .run();
-  db.update(signups).set({ status: "grouped" }).where(eq(signups.id, signupId)).run();
+  placeSignup(signupId, groupId, asAdmin);
+  redirect(`/admin/placement?season=${signup.seasonId}`);
+}
+
+export async function createHostUnitAction(formData: FormData): Promise<void> {
+  const groupId = String(formData.get("groupId") ?? "");
+  const kind = String(formData.get("kind") ?? "singles") as HostUnitKind;
+  const personIds = formData.getAll("personIds").map(String).filter(Boolean);
+  const plusOneName = String(formData.get("plusOneName") ?? "") || null;
+  const result = createHostUnit(groupId, personIds, kind, plusOneName);
+  if (!result.ok) {
+    redirect(`/admin/groups/${groupId}?error=${result.error}`);
+  }
+  redirect(`/admin/groups/${groupId}`);
+}
+
+export async function createDinnerAction(formData: FormData): Promise<void> {
+  const groupId = String(formData.get("groupId") ?? "");
+  const hostUnitId = String(formData.get("hostUnitId") ?? "");
+  const result = createDinner(groupId, hostUnitId);
+  if (!result.ok) {
+    redirect(`/admin/groups/${groupId}?error=${result.error}`);
+  }
+  redirect(`/admin/groups/${groupId}`);
+}
+
+export async function createPollAction(formData: FormData): Promise<void> {
+  const groupId = String(formData.get("groupId") ?? "");
+  const group = getGroup(groupId);
+  const season = group ? getSeason(group.seasonId) : undefined;
+  const tz = season?.timezone ?? "UTC";
+  const dateOptions = formData
+    .getAll("dateOptions")
+    .map((value) => naiveInZoneToIso(String(value), tz))
+    .filter(Boolean);
+  const result = createPoll(groupId, dateOptions);
+  if (!result.ok) {
+    redirect(`/admin/groups/${groupId}?error=${result.error}`);
+  }
+  redirect(`/admin/groups/${groupId}`);
+}
+
+const SIGNUP_STATUSES = ["pending", "waitlist", "rejected"] as const;
+
+export async function setSignupStatus(formData: FormData): Promise<void> {
+  const signupId = String(formData.get("signupId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!SIGNUP_STATUSES.includes(status as (typeof SIGNUP_STATUSES)[number])) {
+    throw new Error("status");
+  }
+  const db = getDb();
+  const signup = db.select().from(signups).where(eq(signups.id, signupId)).get();
+  if (!signup) {
+    return;
+  }
+  db.update(signups).set({ status }).where(eq(signups.id, signupId)).run();
   redirect(`/admin/placement?season=${signup.seasonId}`);
 }
 
@@ -141,11 +195,12 @@ export async function setGroupAdmin(formData: FormData): Promise<void> {
       .run();
   }
   const season = db.select().from(groups).where(eq(groups.id, groupId)).get();
-  redirect(`/admin?season=${season?.seasonId ?? ""}`);
+  redirect(safeAdminPath(String(formData.get("back") ?? "")) ?? `/admin?season=${season?.seasonId ?? ""}`);
 }
 
 export async function lockGroup(formData: FormData): Promise<void> {
   const groupId = String(formData.get("groupId") ?? "");
+  await snapshotBeforeRiskyChange();
   getDb().update(groups).set({ membershipsLocked: true }).where(eq(groups.id, groupId)).run();
   const g = getDb().select().from(groups).where(eq(groups.id, groupId)).get();
   redirect(`/admin/placement?season=${g?.seasonId ?? ""}`);
@@ -169,7 +224,14 @@ export async function saveHostDinner(formData: FormData): Promise<void> {
   if (!tok) {
     throw new Error("unauthorized");
   }
-  const startsAt = String(formData.get("startsAt") ?? "") || null;
+  const dinner = getDinner(dinnerId);
+  if (!dinner) {
+    throw new Error("dinner");
+  }
+  const group = getDb().select().from(groups).where(eq(groups.id, dinner.groupId)).get();
+  const season = group ? getSeason(group.seasonId) : undefined;
+  const rawTime = String(formData.get("startsAt") ?? "");
+  const startsAt = rawTime ? naiveInZoneToIso(rawTime, season?.timezone ?? "UTC") : null;
   const accessNotes = String(formData.get("accessNotes") ?? "") || null;
   getDb()
     .update(dinners)
@@ -200,26 +262,23 @@ export async function votePoll(formData: FormData): Promise<void> {
       personId: tok.personId,
       choice,
     })
-    .onConflictDoNothing()
+    .onConflictDoUpdate({
+      target: [pollVotes.optionId, pollVotes.personId],
+      set: { choice },
+    })
     .run();
   redirect(`/g/${groupId}?t=${token}`);
 }
 
 export async function lockPoll(formData: FormData): Promise<void> {
   const groupId = String(formData.get("groupId") ?? "");
+  const pollId = String(formData.get("pollId") ?? "");
   const optionId = String(formData.get("optionId") ?? "");
-  const dinnerId = String(formData.get("dinnerId") ?? "");
-  const db = getDb();
-  const opt = db.select().from(pollOptions).where(eq(pollOptions.id, optionId)).get();
-  db.update(dinners)
-    .set({ startsAt: opt?.startsAt ?? null, status: "scheduled" })
-    .where(eq(dinners.id, dinnerId))
-    .run();
-  db.update(polls)
-    .set({ lockedAt: new Date().toISOString(), dinnerId })
-    .where(eq(polls.groupId, groupId))
-    .run();
-  await lockCalendarForDinner(dinnerId);
+  await snapshotBeforeRiskyChange();
+  const result = lockPollAndAssignHost(pollId, optionId);
+  if (result.ok) {
+    await lockCalendarForDinner(result.value.dinnerId);
+  }
   redirect(`/admin/groups/${groupId}`);
 }
 
@@ -270,9 +329,26 @@ export async function submitBallot(formData: FormData): Promise<void> {
   redirect(`/rate/${dinnerId}?t=${token}&done=1`);
 }
 
+export async function backupNowAction(formData: FormData): Promise<void> {
+  const seasonId = String(formData.get("seasonId") ?? "");
+  await createBackup("manual", null);
+  redirect(`/admin/settings?season=${seasonId}&backedUp=1`);
+}
+
+export async function restoreBackupAction(formData: FormData): Promise<void> {
+  const seasonId = String(formData.get("seasonId") ?? "");
+  const backupId = String(formData.get("backupId") ?? "");
+  const result = await restoreBackupToDisk(backupId);
+  if (!result.ok) {
+    redirect(`/admin/settings?season=${seasonId}&restoreError=${result.error}`);
+  }
+  redirect(`/admin/settings?season=${seasonId}&restored=1`);
+}
+
 export async function mintAgentKey(formData: FormData): Promise<void> {
   const name = String(formData.get("name") ?? "agent");
-  const { raw } = createAgentKey(name);
+  const scopes = formData.getAll("scopes").map(String);
+  const { raw } = createAgentKey(name, scopes);
   redirect(`/admin/settings?newKey=${encodeURIComponent(raw)}`);
 }
 

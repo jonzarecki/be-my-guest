@@ -7,6 +7,7 @@ import {
   dinners,
   groups,
   hostUnitMembers,
+  hostUnits,
   media,
   memberships,
   people,
@@ -17,6 +18,7 @@ import {
   signups,
   tokens,
 } from "./db/schema";
+import { pickDefaultSeasonId } from "./season";
 import { rankHostUnits, type AxisScores } from "./scoring";
 
 export function latestSeasonId(): string | undefined {
@@ -32,9 +34,13 @@ export function getSeason(id: string) {
   return getDb().select().from(seasons).where(eq(seasons.id, id)).get();
 }
 
-export function resolveSeasonId(requested: string | undefined): string | undefined {
-  if (requested) {
+export function resolveSeasonId(requested: string | undefined, locale?: string): string | undefined {
+  if (requested && getSeason(requested)) {
     return requested;
+  }
+  const seasons = listSeasons();
+  if (locale) {
+    return pickDefaultSeasonId(seasons, locale);
   }
   return latestSeasonId();
 }
@@ -135,8 +141,16 @@ export function getDinner(id: string) {
   return getDb().select().from(dinners).where(eq(dinners.id, id)).get();
 }
 
+export function getPoll(id: string) {
+  return getDb().select().from(polls).where(eq(polls.id, id)).get();
+}
+
 export function getPerson(id: string) {
   return getDb().select().from(people).where(eq(people.id, id)).get();
+}
+
+export function getSignup(id: string) {
+  return getDb().select().from(signups).where(eq(signups.id, id)).get();
 }
 
 export function getToken(secret: string) {
@@ -160,6 +174,27 @@ export function requireToken(secret: string | undefined, scope: string, foreignI
     return null;
   }
   return token;
+}
+
+export function hostUnitsForGroup(groupId: string) {
+  return getDb()
+    .select()
+    .from(hostUnits)
+    .where(eq(hostUnits.groupId, groupId))
+    .all()
+    .map((unit) => ({ ...unit, memberIds: hostUnitMemberIds(unit.id) }));
+}
+
+/** HostUnits in a group that don't yet host any Dinner — candidates for "add a dinner". */
+export function hostUnitsWithoutDinner(groupId: string) {
+  const hosted = new Set(dinnersForGroup(groupId).map((d) => d.hostUnitId));
+  return hostUnitsForGroup(groupId).filter((unit) => !hosted.has(unit.id));
+}
+
+/** Group members not yet part of any HostUnit in this group — candidates to pair as a new host. */
+export function unassignedHostCandidates(groupId: string) {
+  const alreadyHosting = new Set(hostUnitsForGroup(groupId).flatMap((unit) => unit.memberIds));
+  return groupMembers(groupId).filter((row) => row.person && !alreadyHosting.has(row.person.id));
 }
 
 export function hostNames(hostUnitId: string): string {

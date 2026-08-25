@@ -18,6 +18,11 @@ paths:
       responses:
         "200":
           description: Season list
+    post:
+      summary: Create a season. Scope seasons:write.
+      responses:
+        "200":
+          description: Created
   /seasons/{id}:
     get:
       summary: Season snapshot (groups, next dinners, missing ballots)
@@ -30,6 +35,17 @@ paths:
       responses:
         "200":
           description: Snapshot
+    patch:
+      summary: Edit a season (timezone, locale, Form IDs, ...). Scope seasons:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated
   /seasons/{id}/sync:
     post:
       summary: Preview / fetch Form response rows (does not write unless admin UI syncs)
@@ -42,9 +58,112 @@ paths:
       responses:
         "200":
           description: Rows
+  /seasons/{id}/groups:
+    post:
+      summary: Create a group in a season. Scope groups:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Created
+  /groups/{id}/host-units:
+    post:
+      summary: Pair a HostUnit (singles or couple) from group members. Scope groups:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Created
+  /groups/{id}/dinners:
+    post:
+      summary: Create a draft Dinner for a HostUnit (address copied from the host). Scope dinners:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Created
+  /dinners/{id}:
+    patch:
+      summary: Edit a dinner's time, access notes, or status. Scope dinners:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated
+  /groups/{id}/polls:
+    post:
+      summary: Open a date poll for a group. Scope dinners:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Created
+  /polls/{id}/lock:
+    post:
+      summary: Lock a poll's winning date option; assigns the host from can_host voters when unambiguous. Scope dinners:write.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Locked
+  /memberships:
+    post:
+      summary: Place a signup into a group (optionally as group admin). Scope groups:write.
+      responses:
+        "200":
+          description: Placed
+  /admin/backup:
+    post:
+      summary: Trigger an app-level SQLite backup. Scope backup:trigger (minimal, intended for the scheduled workflow key only).
+      responses:
+        "200":
+          description: Backup created
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       description: Agent key bmg_live_… created in Settings. Default scopes are read-only.
+  parameters:
+    idempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        Recommended on every write route. Replaying the same key (for the same
+        agent + endpoint) returns the original response instead of re-applying
+        the mutation. A reused key with a different request body is rejected
+        with 409.
+      schema:
+        type: string
+  requestBodies:
+    dryRunFlag:
+      description: >-
+        Any write route accepts `"dryRun": true` in the JSON body. The
+        mutation runs for real inside a transaction that is always rolled
+        back, so the response reflects what would actually happen (including
+        constraint failures) without persisting anything.
